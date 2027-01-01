@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dracheninsel</title>
+<meta name="description" content="3D-Lernspiel für die 2. bis 4. Klasse: Einmaleins und Deutsch üben, Drachen großziehen, Inseln bauen.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f9fd6">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbole/symbol-192.png">
+<link rel="apple-touch-icon" href="symbole/symbol-180.png">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="herz" viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 7.800A5.300 5.300 0 0 1 12 5a5.300 5.300 0 0 1 10 2.800C22 12 19 15.500 12 21Z"/></symbol>
+  <symbol id="kristall" viewBox="0 0 24 24"><path d="M12 1.500 19.500 9 12 22.500 4.500 9Z" fill="#37d3e6"/><path d="M12 1.500 15 9 12 22.500 9 9Z" fill="#a8f6f5"/><path d="M4.500 9h15L12 22.500Z" fill="#0b8fc2" opacity=".35"/></symbol>
+  <symbol id="stern" viewBox="0 0 24 24"><path d="m12 1.800 3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.400L7 14.100 1.800 9.200l7.100-.9Z" stroke-linejoin="round"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></symbol>
+  <symbol id="ton" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9Z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="stumm" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9Z"/><path d="m16.500 9.500 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="links" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="rechts" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="schloss" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="4" y="10" width="16" height="12" rx="3"/></symbol>
+  <symbol id="zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></symbol>
+  <symbol id="haken" viewBox="0 0 24 24"><path d="m5 13 4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="tausch" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.500"/><path d="M2 20c0-4 2.500-7 6-7s6 3 6 7Z"/><circle cx="17" cy="9" r="2.800"/><path d="M15.500 13.500c3.500-1 6.500 1.500 6.500 6.500h-6"/></symbol>
+  <symbol id="hammer" viewBox="0 0 24 24"><path d="M3 20.500 12.500 11l2 2L5 22.500ZM10 6.500l4-4 3 1 4.500 4.500-1 3-2 .5-1.500 2L13 9.500Z" transform="translate(0 -1)"/></symbol>
+  <symbol id="buch" viewBox="0 0 24 24"><path d="M2 5c3.500-1.500 7-1 9.300 1v14C9 18.200 5.500 17.800 2 19ZM22 5c-3.500-1.500-7-1-9.300 1v14c2.300-1.800 5.800-2.200 9.300-1Z"/></symbol>
+  <symbol id="stift" viewBox="0 0 24 24"><path d="m3 21 1.200-5L16 4.200a2 2 0 0 1 2.800 0l1 1a2 2 0 0 1 0 2.800L8 19.800Z"/></symbol>
+</svg>
+
+<canvas id="welt" aria-label="3D-Spielwelt"></canvas>
+<div id="laden-start"><b>Dracheninsel</b><span>Die Drachen wachen auf …</span><i><em></em></i></div>
+
+<section id="wer" class="schirm" hidden>
+  <h1>Dracheninsel</h1>
+  <div class="unten"><p>Wer spielt heute?</p><div id="spieler"></div></div>
+</section>
+
+<section id="insel" class="schirm" hidden>
+  <header>
+    <button id="wechsel" class="chip" aria-label="Spieler wechseln"><svg><use href="#tausch"/></svg><span><b id="i-name"></b><small id="i-stufe"></small><i class="balken"><em id="i-xp"></em></i></span></button>
+    <div class="rechts"><span class="chip zahl"><svg><use href="#kristall"/></svg><b id="i-geld">0</b></span><span class="chip zahl" id="s-chip"><svg><use href="#stern"/></svg><b id="i-sterne">0</b></span><button class="rund b-ton" aria-label="Ton an oder aus"><svg><use href="#ton"/></svg></button></div>
+  </header>
+  <button id="ziel" class="chip"><svg><use href="#stern"/></svg><span><small id="ziel-t"></small><i class="balken"><em id="ziel-b"></em></i></span></button>
+  <div id="reise"><button id="l-zurueck" class="rund" aria-label="Voriges Land"><svg><use href="#links"/></svg></button><div><b id="l-name"></b><small id="l-info"></small><button id="l-auf" class="knopf" hidden>Entdecken</button></div><button id="l-vor" class="rund" aria-label="Nächstes Land"><svg><use href="#rechts"/></svg></button></div>
+  <div class="unten">
+    <div id="spiele"></div>
+    <nav><button id="n-bauen"><svg><use href="#hammer"/></svg>Insel bauen</button><button id="n-probe"><svg><use href="#stift"/></svg>Probe üben</button><button id="n-themen"><svg><use href="#buch"/></svg>Was üben?</button><button id="n-eltern" class="leise">Für Eltern</button></nav>
+  </div>
+</section>
+
+<section id="hud" hidden>
+  <header><button id="b-pause" class="rund" aria-label="Pause"><svg><use href="#pause"/></svg></button><div id="herzen" aria-label="Leben"></div><div id="boss" hidden></div><div id="hoehe" hidden></div><span class="chip zahl"><svg><use href="#kristall"/></svg><b id="h-geld">0</b></span></header>
+  <div id="frage" aria-live="polite" hidden><small></small><p></p><em></em><i id="zeit" class="balken"><em></em></i></div>
+  <div id="ruf" aria-hidden="true"></div>
+  <div id="hinweis"></div>
+  <div id="pillen"></div>
+</section>
+
+<section id="blatt" class="ueber" hidden><div class="karte" role="dialog" aria-modal="true" aria-labelledby="b-titel"><header><h2 id="b-titel"></h2><button id="b-zu" class="rund" aria-label="Schließen"><svg><use href="#zu"/></svg></button></header><div id="b-inhalt"></div></div></section>
+<div id="toast" role="status"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/fragen.js"></script>
+<script src="js/modelle.js"></script>
+<script src="js/welten.js"></script>
+<script src="js/spiele.js"></script>
+<script src="js/app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(../schrift/baloo-2-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(../schrift/baloo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(../schrift/baloo-2-latin-800-normal.woff2) format("woff2")}
+:root{--ink:#12324a;--papier:#fffdf4;--koralle:#ff5a3c;--sonne:#ffc531;--meer:#12889f;--gut:#1f9d55;--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px));--o:max(12px,env(safe-area-inset-top,0px));--u:max(14px,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#1f9fd6;color:var(--ink);color-scheme:light;font:500 17px/1.35 "Baloo 2","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;font-weight:700;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #12324a;outline-offset:3px}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+h1,h2,h3,p{margin:0}
+#welt{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.schirm,#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;padding:var(--o) var(--r) var(--u) var(--l)}
+.schirm button,#hud button{pointer-events:auto}
+.unten{margin-top:auto}
+
+#laden-start{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:10px;background:#1f9fd6;color:#fff;transition:opacity .5s}
+#laden-start b{font-size:52px;font-weight:800;line-height:1}#laden-start i{width:200px;height:14px;border-radius:9px;background:#0d6fa0;overflow:hidden}#laden-start em{display:block;height:100%;width:12%;background:var(--sonne);border-radius:9px;transition:width .3s}
+
+/* Bausteine */
+.chip{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:5px 16px 5px 11px;border-radius:26px;background:var(--papier);box-shadow:0 4px 0 #0c3a5240;text-align:left;line-height:1.1}
+.chip small{display:block;font-size:14px;font-weight:500}.chip b{font-weight:800;font-size:18px}.zahl b{font-size:22px}
+.rund{width:48px;height:48px;border-radius:50%;background:var(--papier);display:inline-grid;place-items:center;box-shadow:0 4px 0 #0c3a5240;flex:none}
+.balken{display:block;height:10px;border-radius:6px;background:#12324a24;overflow:hidden;margin-top:4px;min-width:110px}.balken em{display:block;height:100%;width:0;border-radius:6px;background:var(--koralle);transition:width .5s}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 26px;border-radius:20px;background:var(--koralle);color:#fff;font-size:21px;font-weight:800;box-shadow:0 6px 0 #c23a20;text-shadow:0 1px 0 #a62f18}
+.knopf.zwei{background:#e4eef0;color:var(--ink);box-shadow:0 6px 0 #b9ccd1;text-shadow:none}
+.knopf:active,.pille:active,#spiele button:active,#spieler button:active{transform:translateY(5px);box-shadow:none}
+
+/* Wer spielt? */
+#wer{text-align:center}
+h1{color:#fff;font-size:clamp(46px,11vw,104px);font-weight:800;line-height:.95;letter-spacing:-.02em;text-shadow:0 5px 0 #0d6fa0,0 12px 22px #0b3a5a55;margin-top:clamp(4px,3vh,34px)}
+#wer .unten p{color:#fff;font-size:24px;font-weight:800;text-shadow:0 2px 0 #0b3a5a}
+#spieler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:620px;margin:8px auto 0}
+#spieler button{padding:12px 10px 14px;border-radius:26px;background:var(--papier);box-shadow:0 7px 0 var(--f)}
+#spieler b{display:block;font-size:27px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis}#spieler small{font-size:16px;font-weight:500}
+
+/* Insel */
+#insel header{display:flex;justify-content:space-between;gap:8px}.rechts{display:flex;gap:8px}
+#ziel{align-self:flex-start;margin-top:12px;min-height:44px}#ziel svg{color:var(--sonne)}#ziel .balken em{background:var(--sonne)}#ziel .balken{min-width:140px}
+#spiele{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;margin:0 auto}
+#spiele button{border-radius:24px;overflow:hidden;background:var(--papier);box-shadow:0 7px 0 var(--f);display:flex;flex-direction:column;text-align:center;padding:5px}
+#spiele canvas{width:100%;aspect-ratio:3/2;border-radius:19px;background:#8fd8ec;display:block}
+#spiele b{font-size:clamp(15px,3.9vw,23px);font-weight:800;line-height:1.1;padding:7px 0 0}#spiele small{font-size:14px;font-weight:500;padding-bottom:5px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+nav button{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:4px 15px 4px 11px;border-radius:23px;background:var(--ink);color:#fff;font-size:16px}nav svg{width:21px;height:21px;color:var(--sonne)}nav .leise{background:#12324a99;padding-left:15px}
+
+/* Im Spiel */
+#hud header{display:flex;align-items:center;gap:9px}#hud header .zahl{margin-left:auto}
+#herzen{display:flex;gap:3px}#herzen svg{width:33px;height:33px;color:var(--koralle);stroke:#fff;stroke-width:2.200;paint-order:stroke;transition:.3s}#herzen .leer{color:#12324a55;transform:scale(.82)}#herzen.weh{animation:rüttel .4s}
+#hoehe,#boss{background:var(--ink);color:#fff;border-radius:22px;padding:7px 16px;font-weight:800;font-size:19px}#boss{background:#6f2fb5;white-space:nowrap}
+#frage{align-self:center;margin-top:10px;width:min(620px,100%);background:var(--papier);border-radius:26px;padding:9px 20px 12px;text-align:center;box-shadow:0 7px 0 #0c3a5250;animation:rein .3s}
+#frage small{font-size:16px;font-weight:500;display:block}#frage p{font-size:clamp(34px,8.500vw,54px);font-weight:800;line-height:1.08}#frage.lang p{font-size:clamp(22px,5vw,32px);line-height:1.18}#frage em{font-style:normal;font-size:17px}#frage em:empty{display:none}
+#frage.gut{background:#24a65d;color:#fff;box-shadow:0 7px 0 #14703b}#frage.weh{background:#ffe08a;box-shadow:0 7px 0 #c98f12}
+mark{background:#ffd75e;color:inherit;border-radius:7px;padding:0 5px}
+#zeit{height:12px}#zeit em{display:block!important;transition:none;background:var(--meer)}
+#pillen{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(720px,100%);align-self:center}
+.pille{min-height:66px;border-radius:22px;background:var(--papier);border:5px solid var(--f);font-size:clamp(19px,5.500vw,32px);font-weight:800;line-height:1.02;padding:4px 5px;box-shadow:0 6px 0 #0c3a5250;hyphens:auto;overflow-wrap:anywhere}.pille.klein{font-size:clamp(15px,4vw,22px)}.pille.winzig{font-size:clamp(13px,3.300vw,20px)}
+.pille.wahl{background:var(--f);color:#fff}.pille.richtig{background:#24a65d;border-color:#24a65d;color:#fff}
+#ruf{position:absolute;left:0;right:0;top:38%;text-align:center;color:#fff;font-size:clamp(38px,9vw,76px);font-weight:800;line-height:1;text-shadow:0 5px 0 var(--koralle),0 10px 24px #12324a77;opacity:0}#ruf.an{animation:ruf 1.5s}
+#hinweis{position:absolute;left:16px;right:16px;bottom:calc(var(--u) + 96px);text-align:center;color:#fff;font-size:21px;font-weight:800;text-shadow:0 2px 0 #12324a,0 0 14px #12324a;opacity:0;transition:opacity .4s}#hinweis.an{opacity:1}
+
+/* Karten über dem Spiel */
+.ueber{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:var(--o) var(--r) var(--u) var(--l);background:#0b2a4070;animation:blende .2s}
+.karte{width:min(680px,100%);max-height:100%;overflow:auto;background:var(--papier);border-radius:30px;padding:16px 20px 24px;box-shadow:0 10px 0 #0b2a4055;animation:rein .3s;overscroll-behavior:contain}
+.karte>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.karte>header .rund{background:#e4eef0;box-shadow:none}
+h2{font-size:30px;font-weight:800;line-height:1.1}h3{font-size:20px;font-weight:800;margin:20px 0 8px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px}.mitte{justify-content:center;margin-top:20px}
+.wahl-k{min-height:46px;min-width:46px;padding:5px 15px;border-radius:16px;background:#e4eef0;text-align:left}.wahl-k small{display:block;font-weight:500;font-size:14px}.wahl-k[aria-pressed=true]{background:var(--ink);color:#fff}
+.zahlen .wahl-k{text-align:center;padding:5px}
+.themen{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.farben button{width:58px;height:58px;border-radius:50%;background:var(--f);border:5px solid var(--papier);box-shadow:0 0 0 3px #12324a22}.farben [aria-pressed=true]{box-shadow:0 0 0 5px var(--ink)}
+input{font:inherit;font-size:22px;font-weight:700;width:100%;min-height:54px;border-radius:16px;border:3px solid #b9ccd1;background:#fff;color:inherit;padding:4px 16px;user-select:text;-webkit-user-select:text}
+.gf{text-align:center}.gf .t{font-size:clamp(38px,11vw,64px);font-weight:800;line-height:1.1;margin:8px 0 18px}.gf .t.lang{font-size:clamp(24px,5.500vw,34px);line-height:1.25}
+.gf .ant{display:grid;gap:12px}.gf .pille{--f:#b9ccd1;min-height:64px;font-size:27px;border-color:#b9ccd1;box-shadow:0 5px 0 #b9ccd1}.gf .pille.falsch{background:#ffe08a;border-color:#e0a61b}.gf .erkl{min-height:58px;margin:14px 0 6px;font-size:19px;font-weight:700}.gf .erkl small{display:block;font-weight:500;font-size:17px}
+.punkte{display:flex;gap:5px;justify-content:center}.punkte i{flex:1;max-width:44px;height:10px;border-radius:5px;background:#d6e3e6}.punkte .g{background:#24a65d}.punkte .s{background:#e0a61b}
+.waren{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}.waren button{background:#dff3f6;border-radius:22px;padding:6px 6px 10px;text-align:center;line-height:1.15}.waren canvas{width:100%;aspect-ratio:1;border-radius:17px;display:block;background:#8fdcec}.waren b{display:block;font-weight:800;padding:6px 0 2px}.waren span{display:inline-flex;align-items:center;gap:4px;font-size:18px}.waren svg{width:20px;height:20px}.waren .hab{background:#d5f0d2}.waren .teuer canvas{filter:saturate(.35);opacity:.75}
+.gross{display:flex;justify-content:center;gap:clamp(18px,7vw,52px);text-align:center;margin:10px 0}.gross b{display:block;font-size:clamp(40px,11vw,62px);font-weight:800;line-height:1}.gross small{font-size:16px;font-weight:500}
+.rekord{display:table;margin:0 auto 6px;background:var(--sonne);border-radius:16px;padding:4px 18px;font-weight:800;font-size:20px}
+.liste{display:grid;gap:7px;margin:0;padding:0;list-style:none}.liste li{background:#fff0c2;border-radius:14px;padding:8px 14px;font-weight:700}.liste small{display:block;font-weight:500;font-size:16px}
+.feld{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;text-align:center;font-size:14px;font-weight:700}.feld *{aspect-ratio:1;display:grid;place-items:center;border-radius:6px}.feld b{background:none;font-weight:800}.feld i{font-style:normal;background:#e4eef0;font-size:13px}.feld .k0{background:#f26a4b;color:#fff}.feld .k1{background:#ffd569}.feld .k2{background:#a9dfae}.feld .k3{background:#24a65d;color:#fff}
+.stat{display:grid;gap:9px}.stat div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}.stat .balken{grid-column:1/-1}.stat .balken em{background:#24a65d}
+.hell{font-size:16px;margin-top:6px}
+#toast{position:fixed;z-index:30;left:50%;top:calc(var(--o) + 120px);transform:translate(-50%,-30px);background:var(--sonne);border-radius:24px;padding:12px 26px;font-size:21px;font-weight:800;text-align:center;width:max-content;max-width:88vw;box-shadow:0 7px 0 #b98209;opacity:0;pointer-events:none;transition:.35s}#toast.an{opacity:1;transform:translate(-50%,0)}
+
+@keyframes rein{from{transform:translateY(24px) scale(.94);opacity:0}}@keyframes blende{from{opacity:0}}
+@keyframes ruf{0%{opacity:0;transform:scale(.4)}16%{opacity:1;transform:scale(1.12)}26%,74%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes rüttel{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+@media(max-height:520px){h1{font-size:44px;margin:0}#wer .unten p{font-size:19px}#spiele{max-width:520px}#spiele canvas{aspect-ratio:2.400}#spiele small{display:none}nav{margin-top:12px}#frage{margin-top:-50px;max-width:48vw;padding:5px 16px 8px}.gf .ant{grid-template-columns:repeat(3,minmax(0,1fr))}.gf .t{margin:2px 0 10px;font-size:36px}.gf .pille{font-size:20px}#frage p{font-size:32px}#frage.lang p{font-size:20px}.pille{min-height:52px}#ziel{position:absolute;left:50%;top:var(--o);transform:translateX(-50%);margin:0}#hinweis{bottom:calc(var(--u) + 72px)}}
+@media(max-width:480px){#spiele{gap:8px}#spiele canvas{aspect-ratio:1}#spiele small{display:none}#spiele b{padding-bottom:6px}nav button{font-size:15px;padding:4px 12px 4px 9px}nav .leise{padding-left:12px}#insel .chip .balken{min-width:84px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#ruf.an{animation-duration:1.5s!important}}
+
+/* Länder, Level, Sterne */
+#s-chip svg{color:var(--sonne);stroke:#d9920a;stroke-width:1.200}
+#reise{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:auto 0 0;padding-bottom:10px}#reise>div{text-align:center;color:#fff;text-shadow:0 2px 0 #12324a,0 0 12px #12324a99;line-height:1.15}#reise b{display:block;font-size:clamp(22px,5.500vw,32px);font-weight:800}#reise small{display:block;font-size:17px;font-weight:700}#reise small:empty{display:none}#reise .knopf{min-height:48px;font-size:18px;margin-top:6px}
+#insel .unten{margin-top:0}
+.level{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:14px}.level button{min-height:78px;border-radius:20px;background:#dff3f6;box-shadow:0 5px 0 #b5d5dc;line-height:1}.level b{display:block;font-size:28px;font-weight:800}.level span{display:flex;justify-content:center;gap:1px;margin-top:3px}.level svg{width:19px;height:19px;color:#ffb300}.level svg.aus{color:#12324a2b}.level :disabled{opacity:.45;cursor:default;box-shadow:none}.level .jetzt{background:var(--sonne);box-shadow:0 5px 0 #c98f12}.level .jetzt svg.aus{color:#12324a40}
+.klebt{position:sticky;bottom:-4px}
+.drei{display:flex;justify-content:center;gap:8px;margin:4px 0}.drei svg{width:72px;height:72px;color:#ffb300;animation:rein .5s both}.drei svg:nth-child(2){width:88px;height:88px;animation-delay:.2s}.drei svg:nth-child(3){animation-delay:.4s}.drei .aus{color:#d6e3e6}
+.laender{margin-top:10px}.waren small{display:block;font-size:14px;font-weight:500}
+.sperre{text-align:center;padding:26px 10px 6px}.sperre>svg{width:70px;height:70px;color:#8fb3bd}.sperre h3{margin:6px 0;font-size:26px}.sperre .knopf{margin-top:18px}
+#hoehe{white-space:nowrap}
+@media(max-height:520px){#reise{position:absolute;left:var(--l);right:var(--r);top:42%;margin:0}#reise>div{visibility:hidden}}
+@media(max-width:480px){#insel header .chip{padding:5px 10px 5px 8px;gap:5px}#insel header .zahl b{font-size:18px}#insel .rechts{gap:5px}#insel header svg{width:20px;height:20px}#insel header #wechsel .balken{min-width:64px}#i-stufe{max-width:84px}#hud header{gap:6px}#hud header #herzen svg{width:28px;height:28px}#hoehe,#boss{font-size:17px;padding:7px 12px}}
+#insel header{align-items:flex-start}#i-stufe{white-space:nowrap}
+#reise>div{background:#12324ad9;border-radius:22px;padding:6px 22px 8px;text-shadow:none}#reise>div b{font-size:clamp(20px,5vw,26px)}#reise>div small{font-size:15px;font-weight:500}
+@media(min-width:700px) and (min-height:521px){#spiele{max-width:660px}#spiele canvas{aspect-ratio:1.900;object-fit:cover}}
+@media(max-width:480px){.level{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.level svg{width:16px;height:16px}#i-stufe{font-size:13px;max-width:none}#wechsel>svg{display:none}#insel header #wechsel{padding-left:13px}}
+@media(min-width:900px){#frage{margin-top:-46px;width:min(480px,46vw)}}
