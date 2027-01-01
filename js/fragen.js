@@ -41,6 +41,8 @@ const malTipp = (a, b) => {
   if (g > 5 && g < 9) return `5 · ${k} + ${g - 5} · ${k} = ${5 * k} + ${(g - 5) * k}`;
   return '';
 };
+D.reihe = (k, n) => { const r = k * n; return { k: D.malKey(k, n), n, m: k, s: '', t: `${k} · ${n} = ?`, a: f(r), zahl: r, o: falsch(r, [r + n, r - n, r + k, r - k, r + 10].filter(x => x > 0)).map(f), l: `${k} · ${n} = ${f(r)}`, tip: n > 10 && n < 20 && k > 1 ? `${k} · 10 + ${k} · ${n - 10} = ${k * 10} + ${k * (n - 10)}` : malTipp(k, n), th: n > 10 ? 'gross' : 'mal' }; };
+D.gewichtet = gewichtet;
 D.malKey = (a, b) => 'm:' + Math.min(a, b) + 'x' + Math.max(a, b);
 function mal(p, paare) {
   let [a, b] = gewichtet(p, paare, x => D.malKey(...x), ([a, b]) => a === 1 || b === 1 ? (D.level > 2 ? .03 : .2) : a === 10 || b === 10 ? (D.level > 2 ? .1 : .45) : 1);

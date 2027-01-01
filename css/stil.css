@@ -107,3 +107,15 @@ input{font:inherit;font-size:22px;font-weight:700;width:100%;min-height:54px;bor
 @media(min-width:700px) and (min-height:521px){#spiele{max-width:660px}#spiele canvas{aspect-ratio:1.900;object-fit:cover}}
 @media(max-width:480px){.level{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.level svg{width:16px;height:16px}#i-stufe{font-size:13px;max-width:none}#wechsel>svg{display:none}#insel header #wechsel{padding-left:13px}}
 @media(min-width:900px){#frage{margin-top:-46px;width:min(480px,46vw)}}
+
+/* Kristallhöhle und Drachenwahl */
+#pillen.frei{display:flex;justify-content:center;flex-wrap:wrap}
+#tasten{align-self:center;width:min(560px,100%);display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:8px}#tasten button{grid-column:span 3;min-height:56px;border-radius:18px;background:var(--papier);font-size:28px;font-weight:800;box-shadow:0 5px 0 #0c3a5250}#tasten button:active{transform:translateY(4px);box-shadow:none}#tasten .tipp,#tasten .weg,#tasten .ok{grid-column:span 5;font-size:20px}#tasten .tipp{background:var(--sonne)}#tasten .weg{background:#dbe7ea}#tasten .ok{background:#1f9d55;color:#fff}
+#tasten:not([hidden]){margin-top:auto}#pillen:empty{display:none}
+.drachen [aria-pressed=true]{background:var(--ink);color:#fff}.drachen svg{width:18px;height:18px}.drachen span{font-size:15px}
+#spiele{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:700px) and (min-height:521px){#spiele{max-width:840px}}
+@media(max-height:520px){#spiele{max-width:640px}#spiele b{font-size:15px}#tasten{position:absolute;right:var(--r);bottom:var(--u);width:min(330px,46vw);gap:6px}#tasten button{min-height:44px;font-size:22px}#tasten .tipp,#tasten .weg,#tasten .ok{font-size:16px}}
+@media(max-width:600px) and (min-height:521px){#spiele{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#spiele button{flex-direction:row;align-items:center;border-radius:20px;gap:7px;text-align:left}#spiele canvas{width:62px;height:62px;aspect-ratio:1;object-fit:cover;border-radius:15px;flex:none}#spiele b{font-size:15px;padding:0}nav{margin-top:14px;gap:7px}nav button{min-height:44px}}
+@media(max-height:520px){#insel .unten{margin-top:auto}}
+@media(max-width:480px){#spiele b{font-size:14px;letter-spacing:-.01em}#spiele button{padding-right:4px}#spiele canvas{width:56px;height:56px}}

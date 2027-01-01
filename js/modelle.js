@@ -111,7 +111,33 @@ D.FARBEN = {
 };
 D.STUFEN = [[0, 'Drachenbaby'], [25, 'Kleiner Drache'], [80, 'Junger Drache'], [180, 'Starker Drache'], [350, 'Goldener Drache'], [600, 'Drachenkönig']];
 D.stufe = xp => D.STUFEN.filter(s => xp >= s[0]).length - 1;
-D.drache = (farbe = 'gruen', st = 0) => {
+// Drachenarten: [Name, ab Sternen, Atemfarben, Bauweise]
+D.ARTEN = {
+  feuer: ['Feuerdrache', 0, ['#ff5a3c', '#ffc531', '#fff3a8']], eis: ['Eisdrache', 0, ['#9be4ff', '#ffffff', '#5fb4ff']], wald: ['Walddrache', 0, ['#7ed957', '#ffe08a', '#3fae55']], wasser: ['Wasserdrache', 0, ['#3fcbe0', '#c9f7ff', '#1d8fd1']],
+  blitz: ['Blitzdrache', 0, ['#ffe23d', '#ffffff', '#8fb7ff']], stern: ['Sternendrache', 0, ['#ffd24a', '#ff9be8', '#b79bff']], fels: ['Felsendrache', 12, ['#ff8b2b', '#a89a90', '#ffd24a']], zucker: ['Zuckerdrache', 25, ['#ff8fc4', '#9be8d8', '#fff1a8']],
+};
+const sternform = (() => { let g; return () => { if (!g) { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 + PI / 2, r = i % 2 ? .45 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g = new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2 }); g.translate(0, 0, -.15); } return g; }; })();
+const blitzform = (() => { let g; return () => { if (!g) { const s = new T.Shape(); [[-.1, 0], [.35, .05], [.12, .42], [.42, .46], [0, 1.2], [.08, .66], [-.25, .62]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); g = new T.ExtrudeGeometry(s, { depth: .14, bevelEnabled: false }); g.translate(0, 0, -.07); } return g; }; })();
+const Z8 = {
+  // Hörner und Kopfschmuck je Seite s, gr = Größe nach Wachstumsstufe
+  horn: {
+    eis: (s, h, a, gr) => [[.2, .86, -.05, .34], [.38, .78, -.12, .25], [.5, .64, -.14, .17]].map(([x, y, z, l]) => P(CY(.02, 1, 6), '#d9f6ff', [s * x, y + l * .5, z], [-.2, 0, -s * x * 1.1], [.1, l * 2 * gr, .1], { flat: 1, c2: '#5fb4ff' })),
+    wald: (s, h, a, gr) => [P(CY(.7, 1, 8), '#8d5a3b', [s * .34, .98, -.1], [-.2, 0, -s * .45], [.055, .62 * gr, .055]), P(CY(.6, 1, 7), '#a06c40', [s * .6, 1.16, -.13], [0, 0, -s * 1.15], [.04, .36, .04]), P(CY(.6, 1, 7), '#a06c40', [s * .4, 1.34, -.16], [0, 0, s * .3], [.04, .34, .04]), ...[[.78, 1.27], [.36, 1.55], [.52, 1.34]].map(([x, y], i) => P(S(8), ['#7ed957', '#57c45f', '#ff8fc8'][i], [s * x, y, -.13], [0, 0, s * .6], [.13, .08, .1]))],
+    wasser: (s, h, a, gr) => [0, 1, 2].map(i => P(S(12), i % 2 ? a : '#8ff0ea', [s * (.66 + i * .04), .55 - i * .27, -.16], [0, s * .5, s * (.75 - i * .65)], [.36 * gr, .1, .05])).concat(P(S(10), a, [s * .22, .9, -.05], [0, 0, -s * .5], [.06, .26, .1])),
+    blitz: (s, h, a, gr) => [P(blitzform(), '#ffe23d', [s * .26, .68, -.1], [-.15, s > 0 ? 0 : PI, -s * .35], [.62, .72 * gr, 1], { c2: '#ffb52e' })],
+    stern: (s, h, a, gr) => [P(CY(.5, 1, 8), '#ffd24a', [s * .32, .95, -.06], [0, 0, -s * .35], [.04, .5 * gr, .04]), P(sternform(), '#ffe26b', [s * (.4 + gr * .03), 1.26, -.06], [0, 0, s * .2], .19)],
+    fels: (s, h, a, gr) => [P(CY(.55, 1, 6), '#8f8794', [s * .42, .76, -.05], [0, 0, -s * .6], [.2, .4 * gr, .2], { flat: 1, c2: '#6a6272' }), P(I(1), '#a89fb0', [s * .6, .98, -.05], [s, 1, 0], .15, { flat: 1 })],
+    zucker: (s, h, a, gr) => [0, 1, 2, 3, 4].map(i => P(S(12), i % 2 ? '#ff6fa5' : '#ffffff', [s * (.3 + i * .025), .78 + i * .1 * gr, -.08], [0, 0, -s * .3], [.15 - i * .024, .08, .15 - i * .024])),
+  },
+  // Rückenkamm und Schwanzspitze: eine Form, überall wiederholt
+  kamm: {
+    eis: (p, r, g) => P(CY(.02, 1, 6), '#d9f6ff', p, r, [.11 * g, .42 * g, .11 * g], { flat: 1, c2: '#5fb4ff' }), wald: (p, r, g) => P(S(8), D.pick(['#57c45f', '#7ed957', '#3fae55']), p, r, [.13 * g, .23 * g, .06 * g]), wasser: (p, r, g) => P(S(10), '#8ff0ea', p, r, [.05 * g, .26 * g, .2 * g]),
+    blitz: (p, r, g) => P(K(3), '#ffe23d', p, r, [.16 * g, .42 * g, .07 * g]), stern: (p, r, g) => P(sternform(), '#ffd24a', p, [r[0], PI / 2, 0], .17 * g), fels: (p, r, g) => P(I(1), '#8f8794', p, r, [.2 * g, .2 * g, .17 * g], { flat: 1, c2: '#655d6e' }), zucker: (p, r, g) => P(S(12), D.pick(['#ff8fc4', '#9be8d8', '#ffe08a']), p, r, [.14 * g, .15 * g, .14 * g]),
+  },
+  fluegel: { eis: 'zack', blitz: 'zack', wald: 'blatt', wasser: 'blatt', zucker: 'blatt' },
+};
+D.drache = (farbe = 'gruen', st = 0, art = 'feuer') => {
+  const hornArt = Z8.horn[art], kammArt = Z8.kamm[art], gr0 = 1 + st * .09;
   const [c, c2, bauch, akz] = D.FARBEN[farbe], w = new T.Group(), g = new T.Group(), weiss = '#ffffff', horn = st >= 4 ? '#ffd24a' : '#fff0cf';
   w.add(g);
   const rumpf = netz([
@@ -119,7 +145,8 @@ D.drache = (farbe = 'gruen', st = 0) => {
     P(S(24), bauch, [0, .84, .17], [-.06, 0, 0], [.46, .6, .44]),
     ...[0, 1, 2].map(i => P(TO(.05, 20, PI), D.farbe(bauch).clone().offsetHSL(0, 0, -.09), [0, .62 + i * .2, .3 + (i === 1 ? .03 : 0)], [PI / 2 - .1, 0, 0], [.34, .3, .6])),
     ...[-1, 1].flatMap(s => [P(S(16), c2, [s * .4, .3, .12], [0, 0, 0], [.26, .32, .34]), P(S(14), c, [s * .44, .1, .3], [0, 0, 0], [.2, .12, .3]), ...[-1, 0, 1].map(i => P(S(8), '#fff6dd', [s * .44 + i * .1, .08, .56], [0, 0, 0], .055))]),
-    ...(st >= 1 ? [0, 1, 2].map(i => P(K(8), akz, [0, 1.36 - i * .3, -.4 - (i === 1 ? .12 : i === 2 ? .1 : 0)], [-1.1 - i * .25, 0, 0], [.13, .34 + st * .03, .1])) : []),
+    ...(kammArt ? [0, 1, 2].map(i => kammArt([0, 1.36 - i * .3, -.42 - (i === 1 ? .12 : i === 2 ? .1 : 0)], [-1.1 - i * .25, 0, 0], gr0)) : st >= 1 ? [0, 1, 2].map(i => P(K(8), akz, [0, 1.36 - i * .3, -.4 - (i === 1 ? .12 : i === 2 ? .1 : 0)], [-1.1 - i * .25, 0, 0], [.13, .34 + st * .03, .1])) : []),
+    ...(art === 'stern' ? [[-.52, 1, .2], [.53, .8, .22], [-.5, .6, .28], [.46, 1.15, .2]].map(([x, y, q], i) => P(sternform(), i % 2 ? '#ffe26b' : '#ffffff', [x, y, q], [0, Math.sign(x) * 1.15, i], .085)) : art === 'zucker' ? Array.from({ length: 14 }, (_, i) => P(S(6), ['#ffffff', '#ffe26b', '#9be8d8', '#ff6fa5'][i % 4], [(i % 2 ? 1 : -1) * (.5 + (i % 3) * .035), .55 + (i % 7) * .1, .2 - (i % 4) * .13], [i, 0, i], [.03, .07, .03])) : art === 'fels' ? [-1, 1].flatMap(s => [P(I(1), '#8f8794', [s * .56, 1.12, 0], [s, 0, 0], [.2, .22, .26], { flat: 1 }), P(I(1), '#a89fb0', [s * .6, .78, -.05], [0, s, 1], .17, { flat: 1 })]) : []),
     ...(st >= 4 ? [P(S(16), '#ffd24a', [0, .98, .59], [0, 0, 0], [.14, .17, .07])] : []),
   ]);
   g.add(rumpf);
@@ -134,28 +161,31 @@ D.drache = (farbe = 'gruen', st = 0) => {
       P(S(14), '#1c2433', [s * .255, .4, .5], [0, s * .3, 0], [.115, .15, .075]),
       P(S(8), weiss, [s * .255 + .045, .465, .565], [0, 0, 0], [.045, .05, .025]),
       P(S(10), '#ff8f8f', [s * .44, .16, .4], [0, s * .8, 0], [.1, .065, .04]),
-      P(K(12), horn, [s * .3, .86 + st * .025, -.12], [-.35, 0, -s * .3], [.1, .3 + st * .07, .1]),
-      P(K(4), akz, [s * .66, .36, -.12], [0, 0, -s * 1.15], [.2, .42, .06]),
+      ...(hornArt ? hornArt(s, horn, akz, gr0) : [P(K(12), horn, [s * .3, .86 + st * .025, -.12], [-.35, 0, -s * .3], [.1, .3 + st * .07, .1])]),
+      art === 'wasser' ? P(S(8), akz, [s * .6, .1, .05], [0, 0, 0], [.02, .02, .02]) : P(K(4), akz, [s * .66, .36, -.12], [0, 0, -s * 1.15], [.2, .42, .06]),
     ]),
     P(TO(.1, 16, PI * .8), '#8c2f3b', [0, .1, .66], [.55, 0, PI * 1.1], [.19, .11, .25]),
-    ...(st >= 1 ? [P(K(8), akz, [0, .9, -.1], [-.15, 0, 0], [.1, .34, .13]), P(K(8), akz, [0, .74, -.42], [-.8, 0, 0], [.1, .3, .13])] : []),
+    ...(kammArt ? [kammArt([0, .88, -.06], [-.15, 0, 0], gr0), kammArt([0, .74, -.42], [-.8, 0, 0], gr0)] : st >= 1 ? [P(K(8), akz, [0, .9, -.1], [-.15, 0, 0], [.1, .34, .13]), P(K(8), akz, [0, .74, -.42], [-.8, 0, 0], [.1, .3, .13])] : []),
     ...(st >= 5 ? [P(CY(1, .9, 20), '#ffd24a', [0, .88, .08], [.1, 0, 0], [.3, .16, .3]), ...[0, 1, 2, 3, 4].map(i => P(K(6), '#ffd24a', [Math.sin(i * 1.257) * .26, 1.03, .1 + Math.cos(i * 1.257) * .26], [0, 0, 0], [.08, .2, .08])), P(S(8), '#ff4f6e', [0, .9, .39], [0, 0, 0], .06)] : []),
   ]));
   g.add(kopf);
   const f = new T.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(.3, .75, 1.15, .82); f.quadraticCurveTo(1.28, .4, 1.3, .05); f.quadraticCurveTo(1.02, .22, .9, -.18); f.quadraticCurveTo(.62, .08, .5, -.3); f.quadraticCurveTo(.25, -.02, 0, -.22);
-  const fg = new T.ShapeGeometry(f, 8), gr = .9 + st * .14;
+  const form = Z8.fluegel[art];
+  if (form) { f.curves = []; f.currentPoint.set(0, 0); if (form === 'zack') [[0, 0], [.45, .62], [1.25, .95], [1.1, .5], [1.42, .3], [1, .12], [1.08, -.28], [.66, .0], [.5, -.42], [.3, -.06], [0, -.22]].forEach(([x, y], i) => f[i ? 'lineTo' : 'moveTo'](x, y)); else { f.moveTo(0, 0); f.bezierCurveTo(.2, .95, 1.25, 1.15, 1.3, .55); f.bezierCurveTo(1.3, .28, 1, .16, .78, .1); f.bezierCurveTo(1.15, -.05, .98, -.62, .58, -.5); f.bezierCurveTo(.3, -.42, .1, -.25, 0, -.22); } }
+  const fg = new T.ShapeGeometry(f, 8), gr = (.9 + st * .14) * (art === 'fels' ? .8 : 1);
   const fl = [-1, 1].map(s => {
     const a = new T.Group(); a.position.set(s * .32, 1.15, -.36);
-    const M = [P(fg, akz, [0, 0, 0], [0, 0, 0], 1, { c2: D.farbe(akz).clone().offsetHSL(-.02, 0, .12) }), P(CY(.6, 1, 8), c, [.52, .48, 0], [0, 0, -.98], [.05, 1.3, .05]), P(CY(.4, 1, 6), c, [.7, .35, 0], [0, 0, -.35 + PI], [.03, 1.05, .03]), P(S(8), horn, [1.15, .84, 0], [0, 0, 0], .07)];
+    const M = [P(fg, akz, [0, 0, 0], [0, 0, 0], 1, { c2: D.farbe(akz).clone().offsetHSL(-.02, 0, .12) }), P(CY(.6, 1, 8), c, [.52, .48, 0], [0, 0, -.98], [.05, 1.3, .05]), P(CY(.4, 1, 6), c, [.7, .35, 0], [0, 0, -.35 + PI], [.03, 1.05, .03]), ...(form === 'blatt' ? [P(CY(1, 1, 18), '#ffffff', [.88, .62, 0], [PI / 2, 0, 0], [.15, .03, .15]), P(CY(1, 1, 18), c, [.68, -.2, 0], [PI / 2, 0, 0], [.11, .03, .11])] : [P(S(8), horn, [1.15, form ? .9 : .84, 0], [0, 0, 0], .07)])];
+    if (form === 'blatt') M.splice(1, 2, P(CY(.6, 1, 8), c, [.4, .32, 0], [0, 0, -.9], [.045, .95, .045]));
     const m = netz(M, VM2); m.receiveShadow = false; m.rotation.y = s < 0 ? PI : 0; m.scale.setScalar(gr); a.add(m); g.add(a); a.s = s; return a;
   });
   const schw = []; let eltern = g;
   for (let i = 0; i < 6; i++) {
     const a = new T.Group(); a.position.set(0, i ? 0 : .42, i ? -.24 : -.36); const r = .29 - i * .038;
-    a.add(netz([P(S(14), i % 2 ? c : c2, [0, 0, -.08], [0, 0, 0], [r, r, r * 1.25]), ...(st >= 1 && i < 5 ? [P(K(6), akz, [0, r + .05, -.08], [-.3, 0, 0], [.07, .2, .07])] : []), ...(i === 5 ? [P(K(4), akz, [0, .02, -.34], [-PI / 2, 0, 0], [.27, .42, .08])] : [])]));
+    a.add(netz([P(S(14), i % 2 ? c : c2, [0, 0, -.08], [0, 0, 0], [r, r, r * 1.25]), ...(kammArt && i < 5 ? [kammArt([0, r + .05, -.08], [-.3, 0, 0], .62 * gr0)] : st >= 1 && i < 5 ? [P(K(6), akz, [0, r + .05, -.08], [-.3, 0, 0], [.07, .2, .07])] : []), ...(kammArt && i === 5 ? [kammArt([0, .06, -.3], [-PI / 2.3, 0, 0], 1.75)] : i === 5 ? [P(K(4), akz, [0, .02, -.34], [-PI / 2, 0, 0], [.27, .42, .08])] : [])]));
     eltern.add(a); eltern = a; schw.push(a);
   }
-  w.scale.setScalar(.8 + st * .07);
+  w.scale.setScalar(.8 + st * .07); w.atem = D.ARTEN[art]?.[2] || D.ARTEN.feuer[2]; if (art === 'fels') g.scale.set(1.1, .97, 1.08);
   w.teile = { g, rumpf, kopf, fl, schw, arme };
   w.flug = 0; w.schlag = 1; w.lache = 0;
   w.update = t => {

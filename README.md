@@ -3,6 +3,8 @@
 Ein 3D-Lernspiel für die 2. bis 4. Klasse. Kinder ziehen einen Drachen groß, bauen schwebende Inseln mit eigener Burg aus und üben dabei Einmaleins, weitere Rechenaufgaben und Deutsch.
 
 - **Drachenflug, Kanonenbucht, Himmelsturm:** drei Spiele mit je 30 Leveln
+- **Kristallhöhle:** Einmaleins lernen, Reihe für Reihe von der 2er- bis zur 20er-Reihe: anschauen, üben, selbst rechnen
+- **Mein Drache:** acht Drachenarten in sechs Farben
 - **Probe üben:** 10 Aufgaben zu einem Thema, ohne Zeitdruck
 - **Für Eltern:** Lernstand, Themen, Spieltempo und Pausen-Erinnerung
 
@@ -34,6 +36,7 @@ Name und Spielstand bleiben im Browser des jeweiligen Geräts. Das Spiel lädt n
 | `js/modelle.js` | Drache, Natur, Dinge für die Insel |
 | `js/welten.js` | Länder, Burg, Gegner und Bosse |
 | `js/spiele.js` | Insel und die drei Spiele |
+| `js/hoehle.js` | Kristallhöhle (Einmaleins lernen) |
 | `js/app.js` | Oberfläche, Ton, Spielstand |
 | `sw.js` | Offline-Betrieb |
 

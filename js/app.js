@@ -9,7 +9,7 @@ const satz = (e, s) => { e.replaceChildren(...s.split(/(«[^»]*»)/).map(x => x
 // SPIELSTAND: im Browser, und wenn möglich zusätzlich im Claude-Konto (für mehrere Geräte)
 const KEY = 'dracheninsel.v1';
 const heute = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const neu = (id, klasse, farbe) => ({ id, name: '', klasse, farbe, coins: 20, xp: 0, dinge: [], themen: D.THEMEN.filter(t => t.d.includes(klasse)).map(t => t.id), reihen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], stat: {}, facts: {}, best: {}, tag: { d: '', n: 0, s: 0 }, pause: 30, rev: 0, lv: {}, tempo: 1, land: ['heim'], burg: 0 });
+const neu = (id, klasse, farbe) => ({ id, name: '', klasse, farbe, coins: 20, xp: 0, dinge: [], themen: D.THEMEN.filter(t => t.d.includes(klasse)).map(t => t.id), reihen: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], stat: {}, facts: {}, best: {}, tag: { d: '', n: 0, s: 0 }, pause: 30, rev: 0, lv: {}, tempo: 1, land: ['heim'], burg: 0, art: 'feuer' });
 let st = { ton: 1, ps: [neu('a', 2, 'gruen'), neu('b', 4, 'lila')] };
 try { const a = JSON.parse(localStorage.getItem(KEY)); if (a?.ps) st = { ...st, ...a, ps: a.ps.map((p, i) => ({ ...st.ps[i], ...p })) }; } catch { }
 let db = null, timer = {}, p = null;
@@ -41,13 +41,13 @@ const musik = () => { const M = [0, 4, 7, 9, 12, 9, 7, 4, 2, 5, 9, 12, 14, 12, 9
 const tonBild = () => $$('.b-ton use').forEach(u => u.setAttribute('href', st.ton ? '#ton' : '#stumm'));
 
 // 3D-MASCHINE
-let R, insel, aktiv = null, pausiert = false, S = null; const games = {}, KL = { flug: D.Flug, kanone: D.Kanone, turm: D.Turm };
-const SPIELE = [['flug', 'Drachenflug', 'Fliegen und ausweichen', '#ff5a3c'], ['kanone', 'Kanonenbucht', 'Piraten versenken', '#ffb800'], ['turm', 'Himmelsturm', 'Hoch hinaus bauen', '#8b5cf6']];
+let R, insel, aktiv = null, pausiert = false, S = null; const games = {}, KL = { flug: D.Flug, kanone: D.Kanone, turm: D.Turm, hoehle: D.Hoehle };
+const SPIELE = [['flug', 'Drachenflug', 'Fliegen und ausweichen', '#ff5a3c'], ['kanone', 'Kanonenbucht', 'Piraten versenken', '#ffb800'], ['turm', 'Himmelsturm', 'Hoch hinaus bauen', '#8b5cf6'], ['hoehle', 'Kristallhöhle', 'Das 1 · 1 lernen', '#14a58c']];
 const spiel = id => games[id] ||= new KL[id]();
 const groesse = () => { const b = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, D.langsam ? 1 : 1.75)); R.setSize(b, h, false); insel?.passe(b, h); aktiv?.passe(b, h); };
 // Ein Bild der Szene in ein kleines Canvas kopieren
 const foto = (szene, kamera, c) => { const w = c.width, h = c.height, q = R.getPixelRatio(); R.setPixelRatio(1); R.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); R.render(szene, kamera); c.getContext('2d').drawImage(R.domElement, 0, 0, w, h); R.setPixelRatio(q); groesse(); };
-const warenfoto = (() => { let s, k; return (d, c) => { if (!s) { s = new T.Scene(); s.background = new T.Color('#8fdcec'); D.licht(s, { r: 6 }); k = new T.PerspectiveCamera(32, 1, .1, 60); } const o = d.b(); o.anim?.(o, .5); const b = new T.Box3().setFromObject(o), m = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2; s.add(o); k.position.copy(m).add(new T.Vector3(.35, .32, 1).normalize().multiplyScalar(r * 3.35)); k.lookAt(m); foto(s, k, c); s.remove(o); }; })();
+const warenfoto = (() => { let s, k; return (d, c, nah = 1) => { if (!s) { s = new T.Scene(); s.background = new T.Color('#8fdcec'); D.licht(s, { r: 6 }); k = new T.PerspectiveCamera(32, 1, .1, 60); } const o = d.b(); o.anim?.(o, .5); const b = new T.Box3().setFromObject(o), m = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2; s.add(o); k.position.copy(m).add(new T.Vector3(.35, .32, 1).normalize().multiplyScalar(r * 3.35 * nah)); k.lookAt(m); foto(s, k, c); s.remove(o); }; })();
 
 let letzt = 0, lang = 0, bilder = 0, zeitS = 0;
 const bild = ms => {
@@ -62,10 +62,14 @@ const ui = {
   herzen(n, weh) { const h = $('#herzen'); h.hidden = n == null; if (n == null) return; h.replaceChildren(...[1, 2, 3].map(i => { const s = svg('herz'); if (i > n) s.setAttribute('class', 'leer'); return s; })); h.classList.remove('weh'); if (weh) { void h.offsetWidth; h.classList.add('weh'); } },
   boss(n, name) { $('#boss').hidden = !n; $('#hoehe').hidden = !!n; $('#boss').textContent = `${name}: ${n}`; },
   hoehe(n) { $('#hoehe').hidden = false; $('#hoehe').textContent = n; },
-  frage(q, f) { const e = $('#frage'), pl = $('#pillen'); e.hidden = !q; pl.replaceChildren(); if (!q) return; $('#hinweis').classList.remove('an'); e.className = q.t.length > 15 ? 'lang' : ''; e.children[0].textContent = q.s; e.children[0].hidden = !q.s; satz(e.children[1], q.t); e.children[2].textContent = ''; pl.append(...q.w.map((w, i) => el('button', { className: 'pille' + (w.length > 11 ? ' winzig' : w.length > 7 ? ' klein' : ''), text: w, style: `--f:${D.WEG[i]}`, on: () => f(i) }))); },
+  frage(q, f) { const e = $('#frage'), pl = $('#pillen'); e.hidden = !q; pl.className = ''; pl.replaceChildren(); ui.tasten(null); if (!q) return; $('#hinweis').classList.remove('an'); e.className = q.t.length > 15 ? 'lang' : ''; e.children[0].textContent = q.s; e.children[0].hidden = !q.s; satz(e.children[1], q.t); e.children[2].textContent = ''; pl.append(...q.w.map((w, i) => el('button', { className: 'pille' + (w.length > 11 ? ' winzig' : w.length > 7 ? ' klein' : ''), text: w, style: `--f:${D.WEG[i]}`, on: () => f(i) }))); },
+  // Knöpfe statt Antworten, Zahlenfeld und die eingetippte Zahl in der Aufgabe
+  knoepfe(l) { $('#pillen').className = 'frei'; $('#pillen').replaceChildren(...l.map(([t, f, zwei]) => knopf(t, f, zwei))); },
+  tasten(f) { const e = $('#tasten'); e.hidden = !f; if (!f) return; $('#hinweis').classList.remove('an'); const b = (t, k, c, l) => el('button', { className: c || '', 'aria-label': l || t, on: () => f(k) }, t); e.replaceChildren(...'1234567890'.split('').map(z => b(z, z)), b('Tipp', 'tipp', 'tipp'), b('Löschen', 'weg', 'weg'), b('Fertig', 'ok', 'ok')); },
+  einsetzen(t, z, tip) { const e = $('#frage'); satz(e.children[1], t.replace('?', z || '?')); if (tip) e.children[2].textContent = tip; },
   wahl(i) { $$('#pillen .pille').forEach((b, k) => b.classList.toggle('wahl', k === i)); },
   zeit(x) { $('#zeit').style.display = x == null ? 'none' : 'block'; if (x != null) $('#zeit em').style.width = x * 100 + '%'; },
-  ergebnis(q, i, ok) { const e = $('#frage'); if (e.hidden) return; e.className = (ok ? 'gut ' : 'weh ') + (q.l.length > 15 ? 'lang' : ''); e.children[0].hidden = false; e.children[0].textContent = ok ? D.pick(['Richtig!', 'Super!', 'Stark!', 'Genau!', 'Klasse!']) : i < 0 ? 'Zeit vorbei. Richtig ist:' : 'Fast! Richtig ist:'; satz(e.children[1], q.l); e.children[2].textContent = ok ? '' : q.tip || ''; $$('#pillen .pille').forEach((b, k) => { b.disabled = true; b.classList.toggle('richtig', k === q.r); }); },
+  ergebnis(q, i, ok) { const e = $('#frage'); if (e.hidden) return; e.className = (ok ? 'gut ' : 'weh ') + (q.l.length > 15 ? 'lang' : ''); e.children[0].hidden = false; e.children[0].textContent = ok ? D.pick(['Richtig!', 'Super!', 'Stark!', 'Genau!', 'Klasse!']) : i < 0 ? (i === -2 ? 'Fast! Richtig ist:' : 'Zeit vorbei. Richtig ist:') : 'Fast! Richtig ist:'; satz(e.children[1], q.l); e.children[2].textContent = ok ? '' : q.tip || ''; $$('#pillen .pille').forEach((b, k) => { b.disabled = true; b.classList.toggle('richtig', k === q.r); }); },
   ruf(s) { const r = $('#ruf'); r.textContent = s; r.classList.remove('an'); void r.offsetWidth; r.classList.add('an'); },
   hinweis(s) { const h = $('#hinweis'); h.textContent = s; h.classList.add('an'); clearTimeout(ui.ht); ui.ht = setTimeout(() => h.classList.remove('an'), 5000); },
   grosseFrage(q, titel, antwort, fertig) { $('#hinweis').classList.remove('an'); blatt(titel, c => frageKarte(c, q, antwort, ok => { zu(1); fertig(ok); }), { fest: 1 }); },
@@ -101,12 +105,19 @@ function werSpielt() {
 const wahl = (liste, ist, on, mehr) => el('div', { className: 'reihe' }, ...liste.map(([v, t]) => el('button', { className: 'wahl-k', text: t, 'aria-pressed': String(ist(v)), on: e => { D.ton.klick(); on(v); [...e.currentTarget.parentNode.children].forEach((b, i) => b.setAttribute('aria-pressed', String(ist(liste[i][0])))); } })));
 const farbwahl = (q, on) => { const e = el('div', { className: 'reihe farben' }); Object.entries(D.FARBEN).forEach(([k, f]) => e.append(el('button', { style: `--f:${f[0]}`, 'aria-label': f[4], 'aria-pressed': String(q.farbe === k), on: ev => { q.farbe = k; D.ton.klick(); [...e.children].forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); on?.(); } }))); return e; };
 const klasse = (q, k) => { if (q.klasse === k) return; q.klasse = k; q.themen = D.THEMEN.filter(t => t.d.includes(k)).map(t => t.id); D.nochmal = []; };
+// DRACHEN AUSSUCHEN: Art und Farbe, mit echten Bildern
+const drachenWahl = (q, neu) => {
+  const e = el('div'), w = el('div', { className: 'waren drachen' }); let lauf = 0;
+  const male = () => { const l = ++lauf, n = sterne(q); w.replaceChildren(...Object.entries(D.ARTEN).map(([a, [name, ab]], i) => { const zuL = n < ab, cv = el('canvas', { width: 240, height: 240 }); setTimeout(() => { if (l === lauf && cv.isConnected && !aktiv) warenfoto({ b: () => { const d = D.drache(q.farbe, Math.max(1, D.stufe(q.xp)), a); d.rotation.y = .3; return d; } }, cv, .8); }, 30 + i * 30); return el('button', { className: zuL ? 'teuer' : '', 'aria-pressed': String(q.art === a), on: () => { if (zuL) return toast(`${name}: ab ${ab} Sternen. Dir fehlen noch ${ab - n}`); q.art = a; D.ton.quiek(); [...w.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); neu?.(); } }, cv, el('b', { text: name }), zuL ? el('span', {}, svg('schloss'), `ab ${ab} Sternen`) : null); })); };
+  e.append(w, el('h3', { text: 'Farbe' }), farbwahl(q, () => { male(); neu?.(); })); setTimeout(male, 20); return e;
+};
+const drachen = () => blatt('Welcher Drache bist du?', c => c.append(el('p', { text: 'Such dir deinen Drachen aus. Du kannst jederzeit wechseln, er behält alles, was er kann.' }), drachenWahl(p, () => sichern()), el('div', { className: 'reihe mitte klebt' }, knopf('Das bin ich!', () => { zu(1); insel.zeige(p, insel.ort.id); insel.tipp(); }))), { schliessen: () => insel.zeige(p, insel.ort.id) });
 function anlegen() {
   blatt('Dein Drache schlüpft!', c => {
     const i = el('input', { id: 'f-name', maxLength: 14, placeholder: 'Dein Name', autocomplete: 'off', 'aria-label': 'Dein Name', value: p.name });
     const los = () => { p.name = i.value.trim() || 'Drachenfreund'; sichern(); zu(1); zurInsel(); D.ton.bau(); insel.f.los(D.V3(0, 2, 1.5), D.BUNT, 80, 8); };
     i.onkeydown = e => { if (e.key === 'Enter') los(); };
-    c.append(el('h3', { text: 'Wie heißt du?' }), i, el('h3', { text: 'In welche Klasse gehst du?' }), wahl([[2, '2. Klasse'], [3, '3. Klasse'], [4, '4. Klasse']], v => p.klasse === v, v => klasse(p, v)), el('h3', { text: 'Welche Farbe hat dein Drache?' }), farbwahl(p), el('div', { className: 'reihe mitte' }, knopf('Los geht’s!', los)));
+    c.append(el('h3', { text: 'Wie heißt du?' }), i, el('h3', { text: 'In welche Klasse gehst du?' }), wahl([[2, '2. Klasse'], [3, '3. Klasse'], [4, '4. Klasse']], v => p.klasse === v, v => klasse(p, v)), el('h3', { text: 'Welcher Drache bist du?' }), drachenWahl(p), el('div', { className: 'reihe mitte' }, knopf('Los geht’s!', los)));
   }, { schliessen: werSpielt });
 }
 
@@ -124,9 +135,18 @@ const reise = r => { const L = D.LAENDER, i = L.indexOf(insel.ort); insel.geh(L[
 const entdecke = l => { if (p.coins < l.p) return toast(`Dir fehlen noch ${l.p - p.coins} Kristalle`); if (!p.land.includes(l.von)) return toast(`Entdecke zuerst: ${D.land(l.von).n}`); p.coins -= l.p; p.land = [...p.land, l.id]; sichern(); zu(1); insel.geh(l.id); insel.land(l, true); insel.f.los(D.V3(l.pos[0], l.pos[1] + 3, l.pos[2] + 3), D.BUNT, 150, 15, 1.8); D.ton.sieg(); toast(`${l.n} gehört jetzt dir!`); auffrischen(); };
 
 // EINE RUNDE
-const LEVEL = 30, sterne = q => Object.values(q.lv).flat().reduce((a, b) => a + (b || 0), 0), offen = (q, id) => Math.min(LEVEL, (q.lv[id] || []).filter(Boolean).length + 1);
+const LEVEL = 30, sterne = q => Object.values(q.lv).flat().reduce((a, b) => a + (b || 0), 0), maxL = id => id === 'hoehle' ? D.STATIONEN.length : LEVEL, lName = (id, l) => id === 'hoehle' ? D.STATIONEN[l - 1].n : 'Level ' + l, offen = (q, id) => id === 'hoehle' ? (D.STATIONEN.findIndex((_, i) => !q.lv.hoehle?.[i]) + 1 || 1) : Math.min(LEVEL, (q.lv[id] || []).filter(Boolean).length + 1);
 const TEMPO = [[.8, 'Gemütlich'], [1, 'Normal'], [1.25, 'Wild']];
+function stationen() {
+  const auf = offen(p, 'hoehle');
+  blatt('Kristallhöhle', c => {
+    c.append(el('p', { text: 'Lerne jede Reihe: erst anschauen, dann üben, dann selbst rechnen. Such dir aus, welche du üben möchtest!' }));
+    [['Kleines 1 · 1', 0, 10], ['Großes 1 · 1', 10, 21]].forEach(([t, a, b]) => c.append(el('h3', { text: t }), el('div', { className: 'level' }, ...D.STATIONEN.slice(a, b).map((x, j) => { const i = a + j + 1, s = p.lv.hoehle?.[i - 1] || 0; return el('button', { className: i === auf ? 'jetzt' : '', 'aria-label': `${x.n}, ${s} Sterne`, on: () => { zu(1); spiele('hoehle', i); } }, el('b', { text: x.kurz }), el('span', {}, ...[1, 2, 3].map(k => { const e = svg('stern'); if (k > s) e.setAttribute('class', 'aus'); return e; }))); }))));
+    c.append(el('div', { className: 'reihe mitte klebt' }, knopf(`${D.STATIONEN[auf - 1].n} starten`, () => { zu(1); spiele('hoehle', auf); })));
+  });
+}
 function levelWahl(id) {
+  if (id === 'hoehle') return stationen();
   const [, n] = SPIELE.find(x => x[0] === id), auf = offen(p, id);
   blatt(n, c => {
     c.append(wahl(TEMPO, v => p.tempo === v, v => { p.tempo = v; sichern(); }), el('p', { className: 'hell', text: 'Jedes Level wird schneller und schwieriger. Ohne Fehler gibt es drei Sterne!' }));
@@ -150,13 +170,13 @@ function rundeEnde(sieg) {
   let st3 = 0, vor = 0; if (sieg) { const m = s.falsch + s.patzer; st3 = m === 0 ? 3 : m <= 2 ? 2 : 1; const l = p.lv[s.id] = [...(p.lv[s.id] || [])]; while (l.length < s.level) l.push(0); vor = l[s.level - 1] || 0; l[s.level - 1] = Math.max(vor, st3); const b = 20 + s.level * 3 + Math.max(0, st3 - vor) * 15; s.geld += b; p.coins += b; }
   sichern(); D.ton[sieg ? 'sieg' : 'falsch']();
   const neuLand = D.LAENDER.find(l => !p.land.includes(l.id) && sterne(p) >= l.st && sterne(p) - Math.max(0, st3 - vor) < l.st);
-  blatt(sieg ? `Level ${s.level} geschafft!` : 'Knapp! Gleich nochmal?', c => {
+  blatt(sieg ? `${lName(s.id, s.level)} geschafft!` : 'Knapp! Gleich nochmal?', c => {
     if (sieg) c.append(el('div', { className: 'drei', 'aria-label': st3 + ' von 3 Sternen' }, ...[1, 2, 3].map(k => { const e = svg('stern'); if (k > st3) e.setAttribute('class', 'aus'); return e; })));
     if (neuLand) c.append(el('span', { className: 'rekord', text: `Neues Land entdeckt: ${neuLand.n}!` }));
     c.append(el('div', { className: 'gross' }, el('div', {}, el('b', { text: wert }), el('small', { text: 'Punkte' })), el('div', {}, el('b', { text: s.richtig }), el('small', { text: 'richtig gelöst' })), el('div', {}, el('b', { text: s.geld }), el('small', { text: 'Kristalle' }))));
     if (s.fehler.length) c.append(el('h3', { text: 'Das merken wir uns' }), el('ul', { className: 'liste' }, ...s.fehler.slice(0, 5).map(q => { const l = satz(el('li'), q.l); if (q.tip) l.append(el('small', { text: q.tip })); return l; })));
     const geh = l => () => { zu(1); pauseFaellig() ? pauseBlatt() : spiele(s.id, l); };
-    c.append(el('div', { className: 'reihe mitte' }, sieg && s.level < LEVEL ? knopf(`Weiter zu Level ${s.level + 1}`, geh(s.level + 1)) : knopf('Nochmal!', geh(s.level)), knopf('Zur Insel', () => { zu(1); zurInsel(neuLand?.id); if (pauseFaellig()) pauseBlatt(); }, 1)));
+    c.append(el('div', { className: 'reihe mitte' }, sieg && s.level < maxL(s.id) ? knopf(s.id === 'hoehle' ? `Weiter: ${lName(s.id, s.level + 1)}` : `Weiter zu Level ${s.level + 1}`, geh(s.level + 1)) : knopf('Nochmal!', geh(s.level)), knopf('Zur Insel', () => { zu(1); zurInsel(neuLand?.id); if (pauseFaellig()) pauseBlatt(); }, 1)));
   }, { fest: 1 });
 }
 const pauseFaellig = () => p.pause && tag().s >= p.pause * 60 && !p.tag.p;
@@ -219,7 +239,7 @@ function eltern(q = p) {
     let sicher = 0; c.append(el('h3', { text: 'Von vorn beginnen' }), el('button', { className: 'wahl-k', text: 'Spielstand löschen', on: e => { if (!sicher++) { e.currentTarget.textContent = 'Wirklich alles löschen? Nochmal tippen'; return; } const r = q.rev, n = neu(q.id, q.klasse, q.farbe); Object.assign(q, n, { rev: r }); sichern(q); zu(1); werSpielt(); } }));
   }, { schliessen: auffrischen });
 }
-$('#l-vor').onclick = () => reise(1); $('#l-zurueck').onclick = () => reise(-1); $('#l-auf').onclick = () => entdecke(insel.ort); $('#n-bauen').onclick = () => { an(); D.ton.klick(); laden(); }; $('#n-probe').onclick = () => { an(); D.ton.klick(); probe(); }; $('#n-themen').onclick = () => { an(); D.ton.klick(); themen(); }; $('#n-eltern').onclick = () => { D.ton.klick(); eltern(); };
+$('#l-vor').onclick = () => reise(1); $('#l-zurueck').onclick = () => reise(-1); $('#l-auf').onclick = () => entdecke(insel.ort); $('#n-bauen').onclick = () => { an(); D.ton.klick(); laden(); }; $('#n-drache').onclick = () => { an(); D.ton.klick(); drachen(); }; $('#n-probe').onclick = () => { an(); D.ton.klick(); probe(); }; $('#n-themen').onclick = () => { an(); D.ton.klick(); themen(); }; $('#n-eltern').onclick = () => { D.ton.klick(); eltern(); };
 $('#wechsel').onclick = () => { D.ton.klick(); werSpielt(); }; $('#ziel').onclick = () => toast(tag().n >= ZIEL ? 'Morgen gibt es ein neues Tagesziel' : `Löse heute ${ZIEL} Aufgaben und bekomme 50 Kristalle!`);
 $$('.b-ton').forEach(b => b.onclick = () => { an(); st.ton ^= 1; lokal(); tonBild(); D.ton.klick(); });
 
@@ -229,7 +249,7 @@ cv.addEventListener('pointerdown', e => { an(); m = { x: e.clientX, y: e.clientY
 cv.addEventListener('pointermove', e => { if (!m) return; const dx = e.clientX - m.x, dy = e.clientY - m.y; if (aktiv) { if (pausiert || aktiv === games.turm) return; if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) { aktiv.wisch(dx > 0 ? 'r' : 'l'); m.x = e.clientX; m.y = e.clientY; m.z = 1; } else if (dy < -48) { aktiv.wisch('h'); m.x = e.clientX; m.y = e.clientY; m.z = 1; } } else if (p) { insel.ziehe(-dx); m.x = e.clientX; if (Math.abs(e.clientX - m.sx) > 8) m.z = 1; } });
 addEventListener('pointerup', e => { if (m && !m.z && e.target === cv) { if (aktiv && !pausiert) aktiv.tipp(e.clientX / innerWidth, e.clientY / innerHeight); else if (!aktiv && p) insel.tipp(); } m = null; });
 addEventListener('pointercancel', () => m = null);
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (!$('#blatt').hidden) { if (e.key === 'Escape' && !$('#b-zu').hidden) zu(); const b = $$('#b-inhalt .ant .pille')[+e.key - 1]; if (b) b.click(); return; } if (!aktiv && p && !$('#insel').hidden) { if (e.key === 'ArrowRight') reise(1); if (e.key === 'ArrowLeft') reise(-1); return; } if (!aktiv || pausiert) return; if (e.key === 'Escape' || e.key === 'p') return pause(); if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); if (!e.repeat) aktiv.taste(e.key); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (!$('#blatt').hidden) { if (e.key === 'Escape' && !$('#b-zu').hidden) zu(); const b = $$('#b-inhalt .ant .pille')[+e.key - 1]; if (b) b.click(); return; } if (aktiv && e.key === 'Enter') e.preventDefault(); if (!aktiv && p && !$('#insel').hidden) { if (e.key === 'ArrowRight') reise(1); if (e.key === 'ArrowLeft') reise(-1); return; } if (!aktiv || pausiert) return; if (e.key === 'Escape' || e.key === 'p') return pause(); if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); if (!e.repeat) aktiv.taste(e.key); });
 addEventListener('resize', () => R && groesse()); addEventListener('contextmenu', e => e.preventDefault());
 
 // START
@@ -239,10 +259,10 @@ const schritt = (x, s) => new Promise(r => { $('#laden-start em').style.width = 
     await schritt(20); try { await Promise.race([document.fonts.load('800 40px "Baloo 2"'), new Promise(r => setTimeout(r, 2500))]); } catch { }
     R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping;
     await schritt(40, 'Die Insel schwebt herbei …'); insel = new D.Insel(); groesse(); werSpielt();
-    const box = $('#spiele'); for (const [i, [id, n, u, f]] of SPIELE.entries()) { await schritt(55 + i * 15, ['Der Wind kommt auf …', 'Die Piraten setzen Segel …', 'Der Turm wird gebaut …'][i]); const c = el('canvas', { width: 420, height: 280 }), g = spiel(id); g.passe(420, 280); g.c = null; vorschau(g); foto(g.szene, g.kamera, c); box.append(el('button', { style: `--f:${f}`, id: 's-' + id, on: () => { D.ton.klick(); levelWahl(id); } }, c, el('b', { text: n }), el('small', { text: u }))); }
+    const box = $('#spiele'); for (const [i, [id, n, u, f]] of SPIELE.entries()) { await schritt(50 + i * 12, ['Der Wind kommt auf …', 'Die Piraten setzen Segel …', 'Der Turm wird gebaut …', 'Die Kristalle funkeln …'][i]); const c = el('canvas', { width: 420, height: 280 }), g = spiel(id); g.passe(420, 280); g.c = null; vorschau(g); foto(g.szene, g.kamera, c); box.append(el('button', { style: `--f:${f}`, id: 's-' + id, on: () => { D.ton.klick(); levelWahl(id); } }, c, el('b', { text: n }), el('small', { text: u }))); }
     tonBild(); requestAnimationFrame(bild); await schritt(100); const l = $('#laden-start'); l.style.opacity = 0; setTimeout(() => l.remove(), 500);
   } catch (e) { console.error(e); $('#laden-start span').textContent = 'Dieses Gerät kann die 3D-Welt leider nicht anzeigen. Bitte probiere einen aktuellen Browser.'; }
 })();
-function vorschau(g) { const k = g.kamera; if (g instanceof D.Flug) { k.position.set(2.6, 4.2, 6.4); k.lookAt(.2, 2.3, -6); k.fov = 55; } if (g instanceof D.Kanone) { k.position.set(1, 5.6, 9.5); k.lookAt(0, 2.4, -9); k.fov = 52; } if (g instanceof D.Turm) { k.position.set(8, 8.4, 9.6); k.lookAt(0, 4, 0); k.fov = 50; } g.himmel.position.copy(k.position); }
+function vorschau(g) { const k = g.kamera; if (g instanceof D.Flug) { k.position.set(2.6, 4.2, 6.4); k.lookAt(.2, 2.3, -6); k.fov = 55; } if (g instanceof D.Kanone) { k.position.set(1, 5.6, 9.5); k.lookAt(0, 2.4, -9); k.fov = 52; } if (g instanceof D.Turm) { k.position.set(8, 8.4, 9.6); k.lookAt(0, 4, 0); k.fov = 50; } if (g instanceof D.Hoehle) { k.position.set(-1, 4.4, 10); k.lookAt(-.6, 3.1, -3); k.fov = 48; } g.himmel.position.copy(k.position); }
 Object.defineProperty(D, 'app', { get: () => ({ st, p, S, aktiv, insel, R, spiele, zurInsel, pausiert }) }); // zum Testen in der Konsole
 }

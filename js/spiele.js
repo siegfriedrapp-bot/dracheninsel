@@ -39,12 +39,12 @@ D.Insel = class {
     const alt = this.laender[l.id]; if (alt) this.szene.remove(alt.o); const o = new T.Group(); o.add(offen ? D.insel(l.r, 5 + l.r * 10 + l.n.length, l.f) : D.gesperrt(l)); if (offen) o.add(D.baueLand(l)); o.position.set(...l.pos); const aussen = new T.Group(); aussen.add(o); if (offen && this.p?.land.includes(l.von)) aussen.add(D.bruecke(D.land(l.von), l)); this.szene.add(aussen); this.laender[l.id] = { o: aussen, offen, g: o.children[0] };
   }
   bau(st, neu) { if (this.burg) this.szene.remove(this.burg); this.burg = null; if (!st) return; const o = D.burg(st); o.position.set(0, 6, -29.4); this.szene.add(this.burg = o); if (neu) { this.neu = { o, t: 0, p: V(0, 8.5, -27) }; D.ton.bau(); } }
-  zeige(p, ort = 'heim') { this.p = p; this.leer(); this.stufe = D.stufe(p.xp); this.drache = D.drache(p.farbe, this.stufe); this.szene.add(this.drache); this.baue(p); this.geh(ort, 1); }
+  zeige(p, ort = 'heim') { this.p = p; this.leer(); this.stufe = D.stufe(p.xp); this.drache = D.drache(p.farbe, this.stufe, p.art); this.szene.add(this.drache); this.baue(p); this.geh(ort, 1); }
   geh(id, sofort) { this.ort = D.land(id); this.winkel = this.ziel = 0; if (sofort) { this.mitte.set(...this.ort.pos); this.platz(this.drache.position); } else D.ton.wusch(); }
   platz(v) { const o = this.ort; return v.set(o.pos[0], o.pos[1] + .12, o.pos[2] + o.dz); }
   zeigePaar(ps) {
     this.leer(); this.p = null; this.ort = D.LAENDER[0]; this.mitte.set(0, 0, 0);
-    this.paar = ps.map((p, i) => { const d = D.drache(p.farbe, Math.max(1, D.stufe(p.xp))); d.position.set(i ? 1.45 : -1.45, .12, 2.1); d.rotation.y = i ? -.28 : .28; d.scale.multiplyScalar(i ? 1.16 : 1.02); this.szene.add(d); return d; });
+    this.paar = ps.map((p, i) => { const d = D.drache(p.farbe, Math.max(1, D.stufe(p.xp)), p.art); d.position.set(i ? 1.45 : -1.45, .12, 2.1); d.rotation.y = i ? -.28 : .28; d.scale.multiplyScalar(i ? 1.16 : 1.02); this.szene.add(d); return d; });
     this.p = { land: ['heim', 'burgland'] }; this.land(D.land('burgland'), true); this.bau(5); ['apfel', 'muehle', 'pilz', 'ballon', 'teich'].forEach(id => this.stelle(id)); this.winkel = this.ziel = 0; this.p = null;
   }
   stelle(id, neu) { const d = D.DINGE.find(x => x.id === id); if (!d || this.dinge[id]) return; const o = d.b(), l = D.land(d.land), g = new T.Group(); g.add(o); g.position.set(l.pos[0] + d.x, l.pos[1], l.pos[2] + d.z); o.position.y = d.y || 0; o.rotation.y = d.r || 0; this.szene.add(g); this.dinge[id] = g; g.kind0 = o; if (neu) { this.neu = { o: g, t: 0, p: g.position.clone().add(V(0, (d.y || 0) + 1.4, 0)) }; this.ziel = -Math.atan2(d.x, d.z) * .75; D.ton.bau(); } }
@@ -74,9 +74,11 @@ class Spiel {
   constructor() { this.szene = new T.Scene(); this.kamera = new T.PerspectiveCamera(60, 1, .1, 700); this.zeit = []; }
   nach(s, f) { this.zeit.push([s, f]); }
   takt(dt) { for (let i = this.zeit.length - 1; i >= 0; i--) if ((this.zeit[i][0] -= dt) <= 0) this.zeit.splice(i, 1)[0][1](); }
-  held(p) { if (this.drache) this.drache.parent.remove(this.drache); this.drache = D.drache(p.farbe, D.stufe(p.xp)); return this.drache; }
+  held(p) { if (this.drache) this.drache.parent.remove(this.drache); this.drache = D.drache(p.farbe, D.stufe(p.xp), p.art); return this.drache; }
   tipp() { } wisch() { } taste() { } ziehe() { }
 }
+
+D.Spiel = Spiel; D.hilf = { passe, weich, clamp };
 
 // 1. DRACHENFLUG --------------------------------------------------------------------
 const BIOME = [
@@ -167,7 +169,7 @@ D.Flug = class extends Spiel {
     if (this.phase === 'warte' && !this.hindernis.some(h => h.visible && h.position.z < 2) && this.turbo <= 0 && !this.tot) this.frage();
     const ziel = (this.spur - 1) * SPUR, alt = this.x; this.x = weich(this.x, ziel, 11, dt); const nei = clamp((this.x - alt) / dt * .05, -.7, .7);
     d.position.set(this.x, 2 + Math.sin(t * 2.3) * .13 - (this.tot ? (this.fall = (this.fall || 0) + dt * 1.4) : (this.fall = 0)), 0); d.rotation.set(0, PI - nei * .5, nei); d.schlag = this.turbo > 0 || this.schub ? 1.6 : 1; d.update(t); d.visible = !(this.unv > 0 && Math.sin(t * 38) > .2);
-    if (this.turbo > 0 && Math.random() < dt * 45) this.f.los(V(this.x + (Math.random() - .5), 2, 1.3), ['#ff5a3c', '#ffc531', '#fff3a8'], 1, 2, 1.3, -2);
+    if (this.turbo > 0 && Math.random() < dt * 45) this.f.los(V(this.x + (Math.random() - .5), 2, 1.3), this.drache.atem, 1, 2, 1.3, -2);
     for (const k of this.kristalle) if (k.visible) { k.position.z += w; k.rotation.y = t * 3 + k.position.z * .2; if (this.turbo > 0 && k.position.z > -18) k.position.x = weich(k.position.x, this.x, 7, dt); if (k.position.z > -.9 && k.position.z - w < 1.6 && Math.abs(k.position.x - this.x) < 1.15 && !this.tot) { k.visible = false; this.c.kristall(); this.f.los(k.position, ['#4ff0e6', '#ffffff'], 5, 4, .7); } else if (k.position.z > 9) k.visible = false; }
     for (const h of this.hindernis) if (h.visible) { h.position.z += w; let s = w; if (h.art === 2) { s += this.v * .45 * dt; h.position.z += this.v * .45 * dt; h.rotation.z = t * 9; h.scale.setScalar(1 + Math.sin(t * 20) * .07); if (!h.weg && h.position.z > -60) { h.weg = 1; D.ton.wusch(); } } else if (h.art === 0) { h.position.y = 2.1 + Math.sin(t * 2 + h.ph) * .18; if (h.x1 !== h.x0) h.position.x = (h.x0 + h.x1) / 2 + (h.x1 - h.x0) / 2 * Math.sin(t * 2.2 + h.ph); } if (h.position.z > -1 && h.position.z - s < 1.1 && Math.abs(h.position.x - this.x) < 1.35) { if (this.turbo > 0) { this.f.los(h.position, ['#566184', '#a5afc0'], 14, 9); h.visible = false; } else this.treffer(); } if (h.position.z > 3) h.visible = false; }
     if (this.tor.visible) { this.tor.position.z += w; this.boegen.forEach((b, i) => { b.film.material.opacity = weich(b.film.material.opacity, this.phase === 'frage' ? (i === this.spur ? .62 : .26) : .2, 8, dt); b.schild.position.y = 4.15 + Math.sin(t * 2.5 + i) * .06; }); if (this.phase === 'frage' && this.tor.position.z > -.3) this.durch(); if (this.tor.position.z > 11) this.tor.visible = false; }
